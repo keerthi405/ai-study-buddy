@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Study Buddy</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f8ff;
+      padding: 20px;
+      transition: background 0.5s;
+    }
+    h1, h3 {
+      color: #333;
+      text-align: center;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    textarea, input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      background: #007BFF;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 5px 0;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    #response, #motivationQuote, #quizResult, #dailyTip {
+      margin-top: 10px;
+      padding: 10px;
+      background: #f9f9f9;
+      border-left: 4px solid #007BFF;
+      border-radius: 4px;
+    }
+    .quiz button {
+      display: block;
+      margin: 5px 0;
+      width: 100%;
+    }
+    #timerDisplay {
+      font-size: 24px;
+      font-weight: bold;
+      text-align: center;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>AI Study Buddy</h1>
+  <p id="greeting"></p>
+  <p id="dailyTip" style="font-style: italic; color: #555;"></p>
+
+  <h3>Stress Advice:</h3>
+  <textarea id="userInput" placeholder="Type your question or stress here..."></textarea>
+  <button onclick="getAdvice()">Get Advice</button>
+  <div id="response"></div>
+
+  <h3>Need Motivation?</h3>
+  <button onclick="showMotivation()">Show Quote</button>
+  <p id="motivationQuote"></p>
+
+  <h3>Study Timer (Pomodoro)</h3>
+  <p id="timerDisplay">25:00</p>
+  <button onclick="startTimer()">Start</button>
+  <button onclick="resetTimer()">Reset</button>
+
+  <div class="quiz">
+    <h3>Quick Quiz:</h3>
+    <p id="quizQuestion"></p>
+    <div id="quizOptions"></div>
+    <p id="quizResult"></p>
+    <p>Score: <span id="score">0</span></p>
+    <button onclick="nextQuestion()">Next Question</button>
+    <button onclick="resetScore()">Reset Quiz Score</button>
+  </div>
+</div>
+
+<script>
+// Greeting and Daily Tip
+function setGreeting() {
+  const now = new Date();
+  const hour = now.getHours();
+  let greet = "";
+  if (hour < 12) greet = "Good morning, student!";
+  else if (hour < 18) greet = "Good afternoon, student!";
+  else greet = "Good evening, student!";
+  document.getElementById('greeting').innerText = greet;
+}
+
+const tips = [
+  "Focus on progress, not perfection.",
+  "Review your notes every day.",
+  "Explain concepts to others to learn better.",
+  "Study in short, focused sessions.",
+  "Keep your workspace clean and organized."
+];
+
+function showDailyTip() {
+  const tip = tips[Math.floor(Math.random() * tips.length)];
+  document.getElementById("dailyTip").innerText = "📌 Tip of the Day: " + tip;
+}
+
+setGreeting();
+showDailyTip();
+
+// Stress Advice
+const adviceList = [
+  "Take a deep breath. You can handle this!",
+  "Break your study into small chunks and take short breaks.",
+  "Mistakes are just steps toward success.",
+  "Stay positive and visualize yourself acing the exam.",
+  "Drink water, stay calm, and focus on one topic at a time.",
+  "Believe in yourself. You’ve got this!",
+  "A quick walk or stretch can refresh your mind before studying."
+];
+const colors = ["#f0f8ff","#ffe0f0","#e0ffe0","#fff0e0","#f0fff0","#e0f0ff"];
+
+function getAdvice() {
+  const userText = document.getElementById('userInput').value.trim();
+  if (userText === "") {
+    document.getElementById('response').innerText = "Please type something first!";
+    return;
+  }
+  const randomIndex = Math.floor(Math.random() * adviceList.length);
+  document.getElementById('response').innerText = adviceList[randomIndex];
+  document.body.style.background = colors[Math.floor(Math.random() * colors.length)];
+}
+
+// Motivation
+const quotes = [
+  "“Success is not final, failure is not fatal: It is the courage to continue that counts.” – Winston Churchill",
+  "“The expert in anything was once a beginner.”",
+  "“Push yourself, because no one else is going to do it for you.”",
+  "“Doubt kills more dreams than failure ever will.”",
+  "“Small progress is still progress.”"
+];
+
+function showMotivation() {
+  const quote = quotes[Math.floor(Math.random() * quotes.length)];
+  document.getElementById("motivationQuote").innerText = quote;
+}
+
+// Study Timer
+let timerInterval;
+let timeLeft = 25 * 60;
+
+function updateDisplay() {
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+  document.getElementById('timerDisplay').innerText =
+    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (timeLeft > 0) {
+      timeLeft--;
+      updateDisplay();
+    } else {
+      clearInterval(timerInterval);
+      alert("Great job! Time for a break.");
+    }
+  }, 1000);
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timeLeft = 25 * 60;
+  updateDisplay();
+}
+
+updateDisplay(); // initialize timer
+
+// Quiz
+const quizQuestions = [
+  {q: "What is 5 + 7?", options: [10, 12, 14], answer: 12},
+  {q: "Which planet is known as the Red Planet?", options: ["Earth", "Mars", "Venus"], answer: "Mars"},
+  {q: "What is the square root of 81?", options: [7, 9, 8], answer: 9},
+];
+
+let currentQuestion = 0;
+let score = parseInt(localStorage.getItem("quizScore")) || 0;
+
+function showQuestion() {
+  const question = quizQuestions[currentQuestion];
+  document.getElementById('quizQuestion').innerText = question.q;
+  const optionsDiv = document.getElementById('quizOptions');
+  optionsDiv.innerHTML = "";
+  question.options.forEach(option => {
+    const btn = document.createElement("button");
+    btn.innerText = option;
+    btn.onclick = () => checkAnswer(option);
+    optionsDiv.appendChild(btn);
+  });
+  document.getElementById('quizResult').innerText = "";
+  document.getElementById('score').innerText = score;
+}
+
+function checkAnswer(selected) {
+  const correct = quizQuestions[currentQuestion].answer;
+  if (selected === correct) {
+    document.getElementById('quizResult').innerText = "Correct! 👍";
+    score += 1;
+  } else {
+    document.getElementById('quizResult').innerText = `Oops! Correct answer is: ${correct}`;
+  }
+  localStorage.setItem("quizScore", score);
+  document.getElementById('score').innerText = score;
+}
+
+function nextQuestion() {
+  currentQuestion = (currentQuestion + 1) % quizQuestions.length;
+  showQuestion();
+}
+
+function resetScore() {
+  score = 0;
+  localStorage.setItem("quizScore", score);
+  document.getElementById('score').innerText = score;
+}
+
+showQuestion();
+</script>
+</body>
+</html>
